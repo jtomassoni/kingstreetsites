@@ -1,5 +1,27 @@
 import type { Config } from "tailwindcss";
 
+/**
+ * Tailwind drops opacity modifiers on plain `var(--token)` colors, so classes
+ * like `border-border/80` never emit and borders stay the preflight gray.
+ * A function color lets `/80` become a real color-mix.
+ */
+function themeColor(variable: string, fallback?: string) {
+  const value = fallback ? `var(${variable}, ${fallback})` : `var(${variable})`;
+  const resolve = ({ opacityValue }: { opacityValue?: string | number }) => {
+    if (opacityValue == null) return value;
+    if (typeof opacityValue === "string" && opacityValue.trim().startsWith("var(")) {
+      return value;
+    }
+    const amount = Number(opacityValue);
+    if (!Number.isFinite(amount) || amount >= 1) return value;
+    if (amount <= 0) return "transparent";
+    const percent = Math.round(amount * 1000) / 10;
+    return `color-mix(in srgb, ${value} ${percent}%, transparent)`;
+  };
+  // Tailwind accepts a function here; its public color type only lists strings.
+  return resolve as unknown as string;
+}
+
 const config: Config = {
   darkMode: ["selector", '[data-theme="dark"]'],
   content: [
@@ -38,39 +60,41 @@ const config: Config = {
           glow: "rgba(13, 148, 136, 0.35)"
         },
         accent: {
+          DEFAULT: themeColor("--accent"),
+          foreground: themeColor("--accent-foreground"),
           warm: "#d97706",
           rose: "#e11d48"
         },
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        background: themeColor("--background"),
+        foreground: themeColor("--foreground"),
         card: {
-          DEFAULT: "var(--card)",
-          foreground: "var(--card-foreground)",
+          DEFAULT: themeColor("--card"),
+          foreground: themeColor("--card-foreground"),
         },
         popover: {
-          DEFAULT: "var(--popover)",
-          foreground: "var(--popover-foreground)",
+          DEFAULT: themeColor("--popover"),
+          foreground: themeColor("--popover-foreground"),
         },
         primary: {
-          DEFAULT: "var(--primary, #0d9488)",
-          foreground: "var(--primary-foreground, #eef6f1)",
+          DEFAULT: themeColor("--primary", "#0d9488"),
+          foreground: themeColor("--primary-foreground", "#eef6f1"),
         },
         secondary: {
-          DEFAULT: "var(--secondary)",
-          foreground: "var(--secondary-foreground)",
+          DEFAULT: themeColor("--secondary"),
+          foreground: themeColor("--secondary-foreground"),
         },
         muted: {
-          DEFAULT: "var(--muted)",
-          foreground: "var(--muted-foreground)",
+          DEFAULT: themeColor("--muted"),
+          foreground: themeColor("--muted-foreground"),
         },
         destructive: {
-          DEFAULT: "var(--destructive)",
-          foreground: "var(--destructive-foreground)",
+          DEFAULT: themeColor("--destructive"),
+          foreground: themeColor("--destructive-foreground"),
         },
-        border: "var(--border)",
-        input: "var(--input)",
-        ring: "var(--ring)",
-        success: "var(--success)"
+        border: themeColor("--border"),
+        input: themeColor("--input"),
+        ring: themeColor("--ring"),
+        success: themeColor("--success")
       },
       fontFamily: {
         sans: ["var(--font-dm-sans)", "ui-sans-serif", "system-ui", "sans-serif"],

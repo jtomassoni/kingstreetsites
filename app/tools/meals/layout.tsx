@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { ThemeRoot } from "@meals/components/theme/theme-root";
 import { ThemeScript } from "@meals/components/theme/theme-script";
 import { AppShell } from "@meals/components/layout/app-shell";
 import { AuthError, requireHouseholdContext } from "@meals/lib/auth/session";
@@ -32,9 +33,13 @@ export default async function MealsLayout({
     const name = profile?.display_name?.trim() || email;
 
     return (
-      <div className="tools-meals min-h-dvh" data-theme="light">
+      <div
+        className="tools-meals flex min-h-dvh flex-col md:h-dvh md:overflow-hidden"
+        data-theme="light"
+      >
         <ThemeScript />
-        <div className="border-b border-border/50 bg-card/90 px-3 py-1.5 text-sm backdrop-blur supports-[backdrop-filter]:bg-card/80 md:px-4 md:py-2">
+        <ThemeRoot />
+        <div className="shrink-0 border-b border-border/50 bg-card/90 px-3 py-1.5 text-sm backdrop-blur supports-[backdrop-filter]:bg-card/80 md:px-4 md:py-2">
           <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-2">
             <Link
               href="/tools"

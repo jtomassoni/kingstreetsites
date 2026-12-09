@@ -154,7 +154,7 @@ export function RecipeSearchPicker({
             <ul
               id={`${id}-results`}
               role="listbox"
-              className="max-h-52 overflow-y-auto rounded-xl border border-border/80 bg-card/90"
+              className="max-h-52 overflow-y-auto rounded-xl border border-border bg-card text-card-foreground"
             >
               {suggestions.map((recipe, index) => (
                 <li key={recipe.id} role="option" aria-selected={false}>
@@ -162,7 +162,7 @@ export function RecipeSearchPicker({
                     type="button"
                     className={cn(
                       "flex w-full px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent",
-                      index > 0 && "border-t border-border/60",
+                      index > 0 && "border-t border-border",
                     )}
                     onClick={() => selectRecipe(recipe.id, recipe.title)}
                   >
@@ -188,7 +188,7 @@ export function RecipeSearchPicker({
             <ul
               id={`${id}-results`}
               role="listbox"
-              className="max-h-48 overflow-y-auto rounded-xl border border-border bg-card"
+              className="max-h-48 overflow-y-auto rounded-xl border border-border bg-card text-card-foreground"
             >
               {libraryMatches.map((row, index) => (
                 <li key={row.recipe.id} role="option" aria-selected={false}>
@@ -196,7 +196,7 @@ export function RecipeSearchPicker({
                     type="button"
                     className={cn(
                       "flex w-full px-3 py-2.5 text-left text-sm transition-colors hover:bg-accent",
-                      index > 0 && "border-t border-border/70",
+                      index > 0 && "border-t border-border",
                     )}
                     onClick={() => selectRecipe(row.recipe.id, row.recipe.title)}
                   >

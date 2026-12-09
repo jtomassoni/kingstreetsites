@@ -28,13 +28,25 @@ export function resolveTheme(stored: Theme | null = readStoredTheme()): Theme {
   return stored ?? systemTheme();
 }
 
+function paintTheme(el: HTMLElement, theme: Theme) {
+  el.dataset.theme = theme;
+  el.style.colorScheme = theme;
+}
+
 export function applyTheme(theme: Theme) {
   if (typeof document === "undefined") return;
-  const roots = document.querySelectorAll(THEME_ROOT_SELECTOR);
-  roots.forEach((el) => {
-    (el as HTMLElement).dataset.theme = theme;
-    (el as HTMLElement).style.colorScheme = theme;
+  document.querySelectorAll(THEME_ROOT_SELECTOR).forEach((el) => {
+    paintTheme(el as HTMLElement, theme);
   });
+  // Dialogs, menus, and selects portal to <body>, outside .tools-meals.
+  // The same tokens have to live on <html> or those layers go transparent.
+  paintTheme(document.documentElement, theme);
+}
+
+export function clearDocumentTheme() {
+  if (typeof document === "undefined") return;
+  delete document.documentElement.dataset.theme;
+  document.documentElement.style.colorScheme = "";
 }
 
 export function persistTheme(theme: Theme) {

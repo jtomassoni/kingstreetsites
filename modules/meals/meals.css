@@ -1,4 +1,6 @@
-.tools-meals, .tools-meals[data-theme="light"] {
+html[data-theme="light"],
+.tools-meals,
+.tools-meals[data-theme="light"] {
   /* Dusk-sage: deeper page wash, still clearly light */
   --background: #d8e2db;
   --foreground: #152019;
@@ -40,6 +42,7 @@
   --wash-snack: #c5d8cd;
 }
 
+html[data-theme="dark"],
 .tools-meals[data-theme="dark"] {
   /* Forest night: dark but still soft / airy, not pure black */
   --background: #161e1a;
@@ -81,10 +84,12 @@
   --wash-snack: #23342c;
 }
 
+html[data-theme="light"],
 .tools-meals {
   color-scheme: light;
 }
 
+html[data-theme="dark"],
 .tools-meals[data-theme="dark"],
 .tools-meals:where([data-theme="dark"]) {
   color-scheme: dark;

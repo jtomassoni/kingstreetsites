@@ -21,14 +21,14 @@ export function AppShell({
   const pathname = usePathname();
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[1600px] overflow-x-hidden md:gap-0">
-      <aside className="app-shell-chrome hidden w-60 shrink-0 border-r border-border/60 bg-[linear-gradient(180deg,var(--card)_0%,color-mix(in_srgb,var(--surface-warm)_88%,var(--card)_12%)_48%,var(--muted)_100%)] px-4 py-5 max-md:!hidden md:flex md:flex-col">
-        <div className="mb-10 min-w-0 px-1">
+    <div className="mx-auto flex w-full max-w-[1600px] flex-1 overflow-x-hidden md:min-h-0 md:overflow-hidden">
+      <aside className="app-shell-chrome hidden w-60 shrink-0 border-r border-border/60 bg-[linear-gradient(180deg,var(--card)_0%,color-mix(in_srgb,var(--surface-warm)_88%,var(--card)_12%)_48%,var(--muted)_100%)] px-4 py-5 max-md:!hidden md:flex md:min-h-0 md:flex-col md:overflow-hidden">
+        <div className="mb-10 min-w-0 shrink-0 px-1">
           <p className="font-display text-[1.35rem] font-semibold leading-tight tracking-tight text-primary">
             {APP_NAME}
           </p>
         </div>
-        <nav className="flex flex-1 flex-col gap-0.5" aria-label="Main">
+        <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto" aria-label="Main">
           {NAV_ITEMS.map((item) => {
             const active = item.match(pathname);
             const Icon = item.icon;
@@ -49,13 +49,13 @@ export function AppShell({
             );
           })}
         </nav>
-        <div className="mt-auto pt-4">
+        <div className="shrink-0 pt-4">
           <UserMenu user={user} align="start" side="top" />
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden">
-        <header className="app-shell-chrome sticky top-0 z-20 border-b border-border bg-background/90 px-3 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2.5 backdrop-blur min-[400px]:px-4 md:hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-hidden md:min-h-0 md:overflow-hidden">
+        <header className="app-shell-chrome sticky top-0 z-20 shrink-0 border-b border-border bg-background/90 px-3 pt-[max(0.65rem,env(safe-area-inset-top))] pb-2.5 backdrop-blur min-[400px]:px-4 md:hidden">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
               <p className="truncate font-display text-base font-semibold leading-tight text-primary min-[400px]:text-lg">
@@ -66,7 +66,7 @@ export function AppShell({
           </div>
         </header>
 
-        <main className="min-w-0 flex-1 overflow-x-hidden px-3 py-2 pb-[calc(5.25rem+env(safe-area-inset-bottom))] min-[400px]:px-4 md:px-8 md:py-5 md:pb-10">
+        <main className="min-w-0 flex-1 overflow-x-hidden px-3 py-2 pb-[calc(5.25rem+env(safe-area-inset-bottom))] min-[400px]:px-4 md:min-h-0 md:overflow-y-auto md:px-8 md:py-5 md:pb-10">
           <AppPageTransition>{children}</AppPageTransition>
         </main>
 

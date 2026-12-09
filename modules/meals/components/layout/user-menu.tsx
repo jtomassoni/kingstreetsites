@@ -91,7 +91,6 @@ export function UserMenu({
       <DropdownMenuContent
         align={align}
         side={side}
-        avoidCollisions={false}
         className="w-56"
         onCloseAutoFocus={(event) => event.preventDefault()}
       >
