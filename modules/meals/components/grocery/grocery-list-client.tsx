@@ -2,12 +2,11 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { format, parseISO } from "date-fns";
 import { toast } from "sonner";
 import {
   addManualGroceryItem,
   deleteGroceryItem,
-  regenerateGroceryFromCalendar,
+  syncGroceryForCurrentWeek,
   toggleGroceryCostco,
   toggleGroceryItem,
   updateGroceryItemSection,
@@ -69,23 +68,27 @@ export type GroceryListOption = {
   id: string;
   status: string;
   generatedAt: string;
+  weekLabel: string;
+  isCurrentWeek: boolean;
 };
 
 function listLabel(list: GroceryListOption) {
-  const date = format(parseISO(list.generatedAt), "MMM d, yyyy");
-  if (list.status === "active") return `${date} · Current`;
-  return date;
+  return list.weekLabel;
 }
 
 export function GroceryListClient({
   listId,
   weeklyPlanId = null,
+  weekLabel = "This week",
+  isCurrentWeek = true,
   items: initialItems,
   recipeLinks = {},
   lists = [],
 }: {
   listId: string;
   weeklyPlanId?: string | null;
+  weekLabel?: string;
+  isCurrentWeek?: boolean;
   items: GroceryItem[];
   recipeLinks?: Record<string, GroceryRecipeLink[]>;
   lists?: GroceryListOption[];
@@ -403,19 +406,26 @@ export function GroceryListClient({
   }
 
   function confirmRegenerate() {
-    if (regenerating || !weeklyPlanId) return;
+    if (regenerating) return;
     setRegenerating(true);
     setSyncState("saving");
-    void regenerateGroceryFromCalendar(listId).then((r) => {
+    void syncGroceryForCurrentWeek().then((r) => {
       setRegenerating(false);
       if (r.error || !("success" in r) || !r.success) {
         setSyncState("error");
-        toast.error(r.error ?? "Could not regenerate list");
+        toast.error(r.error ?? "Could not sync this week");
         return;
       }
       setRegenerateOpen(false);
       setSyncState("saved");
-      toast.success("Grocery list rebuilt from your meal calendar");
+      if (!("listId" in r) || !r.listId) {
+        toast.success("This week has no meals, so nothing was added.");
+        return;
+      }
+      toast.success("Grocery list synced to this week");
+      if (r.listId !== listId) {
+        router.push(`/tools/meals/grocery/${r.listId}`);
+      }
       router.refresh();
     });
   }
@@ -455,9 +465,12 @@ export function GroceryListClient({
       >
         <div className="flex items-center justify-between gap-2">
           <div className="flex min-w-0 items-baseline gap-2">
-            <p className="font-display text-lg font-semibold tracking-tight min-[400px]:text-xl md:text-2xl">
-              Grocery
-            </p>
+            <div className="min-w-0">
+              <p className="font-display text-lg font-semibold tracking-tight min-[400px]:text-xl md:text-2xl">
+                Grocery
+              </p>
+              <p className="truncate text-xs text-muted-foreground">{weekLabel}</p>
+            </div>
             <p className="shrink-0 text-xs tabular-nums text-muted-foreground min-[400px]:text-sm">
               {remainingCount === 0 && activeItems.length > 0 ? (
                 <span className="font-medium text-success">All done</span>
@@ -535,13 +548,13 @@ export function GroceryListClient({
             <Plus className="size-4" />
             Add item
           </button>
-          {weeklyPlanId ? (
+          {weeklyPlanId || !isCurrentWeek ? (
             <button
               type="button"
               onClick={() => setRegenerateOpen(true)}
               disabled={regenerating}
               className="inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-border/80 bg-card px-3 text-sm font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground disabled:opacity-60"
-              title="Rebuild from meal calendar"
+              title="Sync grocery to this week's meals"
             >
               {regenerating ? (
                 <Loader2 className="size-4 animate-spin" />
@@ -552,6 +565,13 @@ export function GroceryListClient({
             </button>
           ) : null}
         </div>
+
+        {!isCurrentWeek ? (
+          <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs leading-snug text-foreground">
+            This list is from {weekLabel}. Sync week uses the meals on this
+            week’s board, so older meals are not added back.
+          </p>
+        ) : null}
 
         <div
           id="grocery-filters"
@@ -664,11 +684,11 @@ export function GroceryListClient({
       >
         <DialogContent className="max-w-sm">
           <DialogHeader>
-            <DialogTitle>Rebuild from meal calendar?</DialogTitle>
+            <DialogTitle>Sync this week?</DialogTitle>
             <DialogDescription>
-              Ingredients are recalculated from the meals on your week board.
-              Items you added manually stay. Deleted items, aisle changes, Costco
-              picks, and checkmarks on generated items reset.
+              {isCurrentWeek
+                ? "Ingredients are recalculated from the meals on this week’s board. If the week is empty, nothing is added. Items you added by hand stay. Older weeks are left alone."
+                : `This list is from ${weekLabel}. Sync opens this week’s list instead, so meals from ${weekLabel} are not added back.`}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -691,7 +711,7 @@ export function GroceryListClient({
               ) : (
                 <RefreshCw className="size-4" />
               )}
-              Rebuild list
+              Sync this week
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -797,10 +817,12 @@ export function GroceryListClient({
                 : uncheckedOnly && checkedCount > 0
                   ? "Nothing left to buy. Tap “Show done” to see checked-off items."
                   : items.length === 0 && weeklyPlanId
-                    ? "Your list is empty. Rebuild it from the meals on your week board."
+                    ? isCurrentWeek
+                      ? "This week has no meals, so nothing was added. Older weeks stay off this list."
+                      : `This list is from ${weekLabel}. Sync week to use this week’s board instead.`
                     : "Nothing to show with the current filters."}
           </p>
-          {items.length === 0 && weeklyPlanId && listTab === "all" ? (
+          {items.length === 0 && listTab === "all" ? (
             <Button
               type="button"
               variant="outline"
@@ -813,7 +835,7 @@ export function GroceryListClient({
               ) : (
                 <RefreshCw className="size-4" />
               )}
-              Rebuild from calendar
+              Sync week
             </Button>
           ) : null}
         </div>

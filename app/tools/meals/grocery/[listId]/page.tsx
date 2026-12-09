@@ -1,7 +1,13 @@
 import { notFound } from "next/navigation";
 import { requireHouseholdContext } from "@meals/lib/auth/session";
 import { query, queryOne } from "@meals/lib/db";
+import { toDateOnlyString } from "@meals/lib/dates";
 import { GroceryListClient } from "@meals/components/grocery/grocery-list-client";
+import {
+  formatWeekStart,
+  getWeekStart,
+  getWeekTitle,
+} from "@meals/lib/week/dates";
 import {
   recipeLinksFromSourceNote,
   type GroceryRecipeLink,
@@ -19,11 +25,14 @@ export default async function GroceryListPage({
 }) {
   const { listId } = await params;
   const { householdId } = await requireHouseholdContext();
+  const currentWeekStart = formatWeekStart(getWeekStart(new Date()));
 
   const [list, lists, items, sourceRows, weekMeals] = await Promise.all([
-    queryOne<GroceryList>`
-      SELECT * FROM grocery_lists
-      WHERE id = ${listId} AND household_id = ${householdId}
+    queryOne<GroceryList & { week_start: string | null }>`
+      SELECT gl.*, wp.week_start
+      FROM grocery_lists gl
+      LEFT JOIN weekly_plans wp ON wp.id = gl.weekly_plan_id
+      WHERE gl.id = ${listId} AND gl.household_id = ${householdId}
       LIMIT 1
     `,
     query<{
@@ -31,11 +40,13 @@ export default async function GroceryListPage({
       status: string;
       generated_at: string | null;
       created_at: string;
+      week_start: string | null;
     }>`
-      SELECT id, status, generated_at, created_at
-      FROM grocery_lists
-      WHERE household_id = ${householdId}
-      ORDER BY created_at DESC
+      SELECT gl.id, gl.status, gl.generated_at, gl.created_at, wp.week_start
+      FROM grocery_lists gl
+      LEFT JOIN weekly_plans wp ON wp.id = gl.weekly_plan_id
+      WHERE gl.household_id = ${householdId}
+      ORDER BY wp.week_start DESC NULLS LAST, gl.created_at DESC
     `,
     query<GroceryItem>`
       SELECT * FROM grocery_items
@@ -66,6 +77,13 @@ export default async function GroceryListPage({
   ]);
 
   if (!list) notFound();
+
+  const weekStart = list.week_start
+    ? toDateOnlyString(list.week_start)
+    : null;
+  const weekLabel = weekStart
+    ? getWeekTitle(weekStart)
+    : "Unlinked list";
 
   // Keep manual aisle picks; re-resolve everyone else so "other" can improve.
   const resolvedItems = items.map((item) => ({
@@ -101,13 +119,20 @@ export default async function GroceryListPage({
       key={`${listId}-${list.generated_at ?? list.updated_at ?? list.created_at}`}
       listId={listId}
       weeklyPlanId={list.weekly_plan_id}
+      weekLabel={weekLabel}
+      isCurrentWeek={weekStart === currentWeekStart}
       items={resolvedItems}
       recipeLinks={recipeLinks}
-      lists={lists.map((l) => ({
-        id: l.id,
-        status: l.status,
-        generatedAt: l.generated_at ?? l.created_at,
-      }))}
+      lists={lists.map((l) => {
+        const start = l.week_start ? toDateOnlyString(l.week_start) : null;
+        return {
+          id: l.id,
+          status: l.status,
+          generatedAt: l.generated_at ?? l.created_at,
+          weekLabel: start ? getWeekTitle(start) : "Unlinked list",
+          isCurrentWeek: start === currentWeekStart,
+        };
+      })}
     />
   );
 }

@@ -22,6 +22,7 @@ import {
   resolveGrocerySection,
 } from "@meals/lib/grocery/sections";
 import { cookYieldServings } from "@meals/lib/meals/appetite";
+import { formatWeekStart, getWeekStart } from "@meals/lib/week/dates";
 
 const WORKDAY_SNACK_DEFAULTS: GroceryCandidate[] = [
   {
@@ -516,6 +517,30 @@ export async function generateGroceryList(
   if (listId) revalidatePath(`/tools/meals/grocery/${listId}`);
   revalidatePath("/tools/meals/week", "layout");
   return { success: true, listId };
+}
+
+/**
+ * Rebuild grocery from the week on the board (this calendar week).
+ * A list left over from an older week is not used, so cleared items
+ * cannot come back from meals that are no longer on this week.
+ * Manual items on this week's list are kept.
+ */
+export async function syncGroceryForCurrentWeek() {
+  const { householdId } = await requireHouseholdContext();
+  const weekStart = formatWeekStart(getWeekStart(new Date()));
+  const plan = await queryOne<{ id: string }>`
+    SELECT id FROM weekly_plans
+    WHERE household_id = ${householdId} AND week_start = ${weekStart}
+    LIMIT 1
+  `;
+  if (!plan) {
+    return { success: true as const, listId: null, empty: true as const };
+  }
+
+  return generateGroceryList(plan.id, {
+    overwriteEdited: true,
+    quiet: false,
+  });
 }
 
 /** Rebuild generated items from the linked week calendar (manual adds are kept). */
