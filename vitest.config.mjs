@@ -12,6 +12,8 @@ export default defineConfig({
       "@meals": path.resolve(process.cwd(), "modules/meals"),
       "@arcade": path.resolve(process.cwd(), "modules/arcade"),
       "@movies": path.resolve(process.cwd(), "modules/movies"),
+      "@projects": path.resolve(process.cwd(), "modules/projects"),
+      "@playground": path.resolve(process.cwd(), "modules/playground"),
     },
   },
 });

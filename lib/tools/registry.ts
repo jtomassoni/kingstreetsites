@@ -1,4 +1,4 @@
-export type ToolId = "meals" | "movies" | "projects" | "arcade";
+export type ToolId = "meals" | "movies" | "projects" | "arcade" | "playground";
 
 export type ToolAccess = {
   /** Must be signed in (SUPER_ADMIN_USERS or APP_USERS). */
@@ -14,7 +14,7 @@ export type ToolDefinition = {
   shortTitle: string;
   description: string;
   /** Lucide icon name used by the dashboard. */
-  icon: "UtensilsCrossed" | "Clapperboard" | "ListTodo" | "Gamepad2";
+  icon: "UtensilsCrossed" | "Clapperboard" | "ListTodo" | "Gamepad2" | "Code2";
   href: string;
   access: ToolAccess;
   /** When false, the tool route is a documented stub. */
@@ -61,6 +61,17 @@ export const TOOLS: readonly ToolDefinition[] = [
     description: "Hold the Lane — a portrait shooter for quick rounds.",
     icon: "Gamepad2",
     href: "/tools/arcade",
+    access: { requireAuth: true, businessAdmin: false },
+    implemented: true,
+  },
+  {
+    id: "playground",
+    title: "Dev Playground",
+    shortTitle: "Play",
+    description:
+      "Classic interview patterns, then the same ideas in AI and workflow problems — with a coach.",
+    icon: "Code2",
+    href: "/tools/playground",
     access: { requireAuth: true, businessAdmin: false },
     implemented: true,
   },

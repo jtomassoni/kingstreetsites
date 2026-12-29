@@ -37,6 +37,9 @@
       ],
       "@projects/*": [
         "./modules/projects/*"
+      ],
+      "@playground/*": [
+        "./modules/playground/*"
       ]
     }
   },

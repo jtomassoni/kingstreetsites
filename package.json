@@ -55,6 +55,7 @@
     "react-hook-form": "^7.82.0",
     "resend": "^6.18.1",
     "sonner": "^2.0.7",
+    "sucrase": "^3.35.1",
     "svix": "^1.99.1",
     "tailwind-merge": "^3.6.0",
     "three": "^0.170.0",
