@@ -17,8 +17,10 @@ export function GroceryCurrentWeekEmpty({ weekLabel }: { weekLabel: string }) {
     setSyncing(true);
     void syncGroceryForCurrentWeek().then((result) => {
       setSyncing(false);
-      if (result.error || !("success" in result) || !result.success) {
-        toast.error(result.error ?? "Could not sync this week");
+      if ("error" in result || !("success" in result) || !result.success) {
+        toast.error(
+          "error" in result ? result.error : "Could not sync this week",
+        );
         return;
       }
       if ("listId" in result && result.listId) {

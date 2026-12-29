@@ -411,9 +411,9 @@ export function GroceryListClient({
     setSyncState("saving");
     void syncGroceryForCurrentWeek().then((r) => {
       setRegenerating(false);
-      if (r.error || !("success" in r) || !r.success) {
+      if ("error" in r || !("success" in r) || !r.success) {
         setSyncState("error");
-        toast.error(r.error ?? "Could not sync this week");
+        toast.error("error" in r ? r.error : "Could not sync this week");
         return;
       }
       setRegenerateOpen(false);
